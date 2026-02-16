@@ -147,7 +147,7 @@ export function VoiceAlly() {
       <CardContent>
         {status === 'speaking' && audioSrc && (
           <div className="space-y-4 pt-4">
-             <AudioPlayer src={audioSrc} />
+             <AudioPlayer src={audioSrc} autoPlay />
              <p className="text-sm text-muted-foreground italic">"{responseText}"</p>
           </div>
         )}
