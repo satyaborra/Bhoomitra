@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "crop-doctor-card",
+      "description": "A green leaf with some spots",
+      "imageUrl": "https://images.unsplash.com/photo-1659490147465-1d333021dd81?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxkaXNlYXNlZCUyMGxlYWZ8ZW58MHx8fHwxNzcxMjYwMzU2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "diseased leaf"
+    },
+    {
+      "id": "market-analyst-card",
+      "description": "A bustling market with fresh produce",
+      "imageUrl": "https://images.unsplash.com/photo-1666480141485-d1a86796ca85?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYXJrZXQlMjBwcm9kdWNlfGVufDB8fHx8MTc3MTI2MDM1Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "market produce"
+    },
+    {
+      "id": "scheme-navigator-card",
+      "description": "An official government building",
+      "imageUrl": "https://images.unsplash.com/photo-1573181759662-1c146525b21f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxnb3Zlcm5tZW50JTIwYnVpbGRpbmd8ZW58MHx8fHwxNzcxMTcwMjUzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "government building"
+    },
+    {
+      "id": "soil-health-card",
+      "description": "Close-up of rich, dark soil in hands",
+      "imageUrl": "https://images.unsplash.com/photo-1579717511944-a9a4b1724da9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxyaWNoJTIwc29pbHxlbnwwfHx8fDE3NzEyNTczNDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "rich soil"
+    },
+    {
+      "id": "crop-monitoring-card",
+      "description": "A field of crops growing under the sun",
+      "imageUrl": "https://images.unsplash.com/photo-1719760665913-9e1e666b5ffd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjcm9wJTIwZmllbGR8ZW58MHx8fHwxNzcxMjYwMzU2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "crop field"
+    },
+    {
+      "id": "user-avatar",
+      "description": "A friendly farmer's portrait",
+      "imageUrl": "https://images.unsplash.com/photo-1628600881785-20238ebee731?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmYXJtZXIlMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzEyNTQzNTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "farmer portrait"
+    },
+    {
+      "id": "crop-upload-placeholder",
+      "description": "A placeholder image for crop uploads",
+      "imageUrl": "https://images.unsplash.com/photo-1520412099551-62b6bafeb5bb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwbGFudHxlbnwwfHx8fDE3NzEyNjAzNTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "plant"
+    },
+    {
+      "id": "soil-upload-placeholder",
+      "description": "A placeholder image for soil uploads",
+      "imageUrl": "https://images.unsplash.com/photo-1589135716303-d04b9f3ab4b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzb2lsfGVufDB8fHx8MTc3MTI2MDM1Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "soil"
+    }
+  ]
 }
