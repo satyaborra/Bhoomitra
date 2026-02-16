@@ -9,7 +9,7 @@ import {
   type CropGrowthMonitoringInput,
 } from '@/ai/flows/crop-growth-monitoring';
 import {
-  marketPricePrediction,
+  predictMarketPrice,
   type MarketPricePredictionInput,
 } from '@/ai/flows/market-price-prediction';
 import {
@@ -47,7 +47,7 @@ export async function getSoilHealthAnalysis(input: SoilHealthAnalysisInput) {
 }
 
 export async function getMarketPrediction(input: MarketPricePredictionInput) {
-  return handleFlow(marketPricePrediction, input, 'Market Price Prediction');
+  return handleFlow(predictMarketPrice, input, 'Market Price Prediction');
 }
 
 export async function getCropGrowthMonitoring(
