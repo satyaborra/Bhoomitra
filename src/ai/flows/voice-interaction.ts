@@ -2,8 +2,7 @@
 /**
  * @fileOverview This file implements the voice interaction flow for Project Kisan.
  * It handles multilingual speech-to-text conversion, AI reasoning for generating
- * responses, and text-to-speech conversion using Hugging Face models via
- * a Firebase Cloud Function proxy for secure API key handling.
+ * responses, and text-to-speech conversion using Google AI models.
  *
  * - voiceInteraction - The main function to handle voice input and return spoken responses.
  * - VoiceInteractionInput - The input type for the voiceInteraction function.
@@ -12,6 +11,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import * as wav from 'wav';
 
 // Input schema for the voice interaction flow.
 const VoiceInteractionInputSchema = z.object({
@@ -125,15 +125,49 @@ const huggingFaceTextGenerationTool = ai.defineTool(
   }
 );
 
+async function toWav(
+  pcmData: Buffer,
+  channels = 1,
+  rate = 24000,
+  sampleWidth = 2
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const writer = new wav.Writer({
+      channels,
+      sampleRate: rate,
+      bitDepth: sampleWidth * 8,
+    });
+
+    const bufs: Buffer[] = [];
+    writer.on('error', reject);
+    writer.on('data', (d: Buffer) => {
+      bufs.push(d);
+    });
+    writer.on('end', () => {
+      resolve(Buffer.concat(bufs).toString('base64'));
+    });
+
+    writer.write(pcmData);
+    writer.end();
+  });
+}
+
+const languageToVoice: Record<string, string> = {
+    en: 'Algenib',
+    hi: 'Achernar',
+    ta: 'Canopus',
+    te: 'Deneb',
+    kn: 'Elnath',
+};
+
 /**
- * Genkit Tool to perform Text-to-Speech using Hugging Face models.
- * This tool conceptually calls a Firebase Cloud Function that proxies to Hugging Face TTS API.
+ * Genkit Tool to perform Text-to-Speech using Google AI.
  */
 export const huggingFaceTextToSpeechTool = ai.defineTool(
   {
     name: 'huggingFaceTextToSpeech',
     description:
-      'Converts text to speech audio data (in a specific language) using Hugging Face TTS models via a Firebase Cloud Function proxy.',
+      'Converts text to speech audio data (in a specific language) using Google AI TTS models.',
     inputSchema: z.object({
       text: z.string().describe('The text to convert to speech.'),
       languageCode: z.string().describe('ISO 639-1 language code (e.g., "en", "hi").'),
@@ -145,26 +179,38 @@ export const huggingFaceTextToSpeechTool = ai.defineTool(
       ),
   },
   async (input) => {
-    // In a real implementation, this would make an HTTP call to a Firebase Cloud Function.
-    // The Cloud Function would then securely call the Hugging Face TTS API,
-    // convert the output (e.g., raw PCM) to WAV format, Base64 encode it,
-    // and return it as a data URI.
-    console.log(
-      `Calling Hugging Face TTS for language: ${input.languageCode} with text: "${input.text}"`
-    );
-    // Placeholder for actual Hugging Face TTS API call via Cloud Function.
-    // Returns a dummy base64 encoded string representing a short WAV file.
-    // This is a minimal valid WAV header + some silent audio data.
-    const dummyWavBase64 =
-      'data:audio/wav;base64,UklGRiX/AQBXQVZFZm10IBIAAAABAAEARKwAAEWsAAwFAAEACABkYXRhAAAAAA=='; // A very short, silent WAV
-    return dummyWavBase64;
+    const { media } = await ai.generate({
+        model: 'gemini-2.5-flash-preview-tts',
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: languageToVoice[input.languageCode] || 'Algenib' },
+            },
+          },
+        },
+        prompt: input.text,
+      });
+  
+      if (!media) {
+        throw new Error('Text-to-speech generation failed to return media.');
+      }
+      
+      const pcmDataBuffer = Buffer.from(
+        media.url.substring(media.url.indexOf(',') + 1),
+        'base64'
+      );
+      
+      const wavBase64 = await toWav(pcmDataBuffer);
+      
+      return `data:audio/wav;base64,${wavBase64}`;
   }
 );
 
 /**
  * Genkit flow for handling multilingual voice interactions.
  * It orchestrates Speech-to-Text, AI reasoning, and Text-to-Speech
- * using Hugging Face models via secure Firebase Cloud Function proxies.
+ * using a mix of mocked and real AI tools.
  */
 const voiceInteractionFlow = ai.defineFlow(
   {
@@ -187,7 +233,7 @@ const voiceInteractionFlow = ai.defineFlow(
     });
     console.log('AI Response Text:', aiResponseText);
 
-    // Step 3: Convert the AI's textual response back to speech using Hugging Face TTS tool.
+    // Step 3: Convert the AI's textual response back to speech using the TTS tool.
     const audioResponseUri = await huggingFaceTextToSpeechTool({
       text: aiResponseText,
       languageCode: input.languageCode,
@@ -204,7 +250,6 @@ const voiceInteractionFlow = ai.defineFlow(
 /**
  * Handles multilingual voice interaction, converting user's speech to text,
  * processing it with an AI model, and converting the AI's response back to speech.
- * All AI steps use Hugging Face models via a Firebase Cloud Function proxy.
  *
  * @param input - Contains the user's spoken audio as a data URI and their preferred language code.
  * @returns An object containing the AI's spoken response as a data URI and its textual equivalent.
