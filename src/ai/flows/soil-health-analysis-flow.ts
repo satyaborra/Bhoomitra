@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { huggingFaceTextToSpeechTool } from './voice-interaction';
 
 const SoilHealthAnalysisInputSchema = z.object({
   description: z.string().optional().describe('A description of the soil condition, symptoms, or any voice input about the soil health.'),
@@ -18,6 +19,7 @@ const SoilHealthAnalysisInputSchema = z.object({
     .describe(
       "An optional photo of the soil, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
+  languageCode: z.enum(['en', 'hi', 'ta', 'te', 'kn']).describe("The language for the audio response."),
 });
 export type SoilHealthAnalysisInput = z.infer<typeof SoilHealthAnalysisInputSchema>;
 
@@ -37,7 +39,7 @@ const diagnoseSoilWithHuggingFace = ai.defineTool(
   {
     name: 'diagnoseSoilWithHuggingFace',
     description: 'Uses a Hugging Face model via a Firebase Cloud Function to analyze soil health, detect nutrient deficiencies, and suggest organic and local solutions.',
-    inputSchema: SoilHealthAnalysisInputSchema,
+    inputSchema: SoilHealthAnalysisInputSchema.omit({ languageCode: true }),
     outputSchema: z.object({
       deficiencies: z.array(z.string()).describe('List of identified nutrient deficiencies in the soil.'),
       solutions: z.string().describe('Detailed organic and local solutions to address the identified deficiencies and improve soil health.'),
@@ -94,41 +96,6 @@ const diagnoseSoilWithHuggingFace = ai.defineTool(
   }
 );
 
-/**
- * Genkit Tool to perform Text-to-Speech using Hugging Face models.
- * This tool conceptually calls a Firebase Cloud Function that proxies to Hugging Face TTS API.
- * (Copied from src/ai/flows/voice-interaction.ts for consistency with Hugging Face proxy pattern)
- */
-const huggingFaceTextToSpeechTool = ai.defineTool(
-  {
-    name: 'huggingFaceTextToSpeech',
-    description:
-      'Converts text to speech audio data (in a specific language) using Hugging Face TTS models via a Firebase Cloud Function proxy.',
-    inputSchema: z.object({
-      text: z.string().describe('The text to convert to speech.'),
-      // The original `voice-interaction.ts` had languageCode. For this flow, we assume English for simplicity for now,
-      // but in a real app, this would be passed.
-      languageCode: z.string().optional().describe('ISO 639-1 language code (e.g., "en", "hi").'),
-    }),
-    outputSchema: z
-      .string()
-      .describe(
-        'The generated audio as a data URI (data:audio/wav;base64,<data>).'
-      ),
-  },
-  async (input) => {
-    console.log(
-      `Calling Hugging Face TTS for language: ${input.languageCode || 'default'} with text: "${input.text.substring(0, 50)}..."`
-    );
-    // Placeholder for actual Hugging Face TTS API call via Cloud Function.
-    // Returns a dummy base64 encoded string representing a short WAV file.
-    // This is a minimal valid WAV header + some silent audio data.
-    const dummyWavBase64 =
-      'data:audio/wav;base64,UklGRiX/AQBXQVZFZm10IBIAAAABAAEARKwAAEWsAAwFAAEACABkYXRhAAAAAA=='; // A very short, silent WAV
-    return dummyWavBase64;
-  }
-);
-
 export async function soilHealthAnalysis(input: SoilHealthAnalysisInput): Promise<SoilHealthAnalysisOutput> {
   return soilHealthAnalysisFlow(input);
 }
@@ -148,7 +115,7 @@ const soilHealthAnalysisFlow = ai.defineFlow(
     const { deficiencies, solutions } = await diagnoseSoilWithHuggingFace(input);
 
     // 2. Convert the suggested solutions text to speech using the Hugging Face TTS tool
-    const spokenSolutionsAudio = await huggingFaceTextToSpeechTool({ text: solutions });
+    const spokenSolutionsAudio = await huggingFaceTextToSpeechTool({ text: solutions, languageCode: input.languageCode });
 
     // 3. Return the combined output
     return {

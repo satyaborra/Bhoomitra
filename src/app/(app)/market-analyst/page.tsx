@@ -48,6 +48,7 @@ import { getMarketPrediction } from '@/app/actions';
 import { type MarketPricePredictionOutput } from '@/ai/flows/market-price-prediction';
 import { AudioPlayer } from '@/components/audio-player';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/components/language-provider';
 
 const chartConfig = {
   price: {
@@ -70,6 +71,7 @@ export default function MarketAnalystPage() {
   const [prediction, setPrediction] =
     useState<MarketPricePredictionOutput | null>(null);
   const { toast } = useToast();
+  const { language } = useLanguage();
 
   const currentMarketData = useMemo(
     () => marketData[selectedRegion],
@@ -85,6 +87,7 @@ export default function MarketAnalystPage() {
       currentMarketPrice: price,
       historicalPriceData:
         'Prices have been steadily increasing over the past few months.',
+      languageCode: language,
     });
 
     if (response.error) {
@@ -206,7 +209,7 @@ export default function MarketAnalystPage() {
                   {prediction.advice}
                 </div>
                 <p className="text-muted-foreground">{prediction.reasoning}</p>
-                <AudioPlayer src={prediction.spokenAdviceAudio} />
+                <AudioPlayer src={prediction.spokenAdviceAudio} autoPlay />
               </div>
             )}
             {!isLoading && !prediction && (

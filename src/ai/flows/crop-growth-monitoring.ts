@@ -11,6 +11,7 @@
  */
 
 import { ai } from '@/ai/genkit';
+import { huggingFaceTextToSpeechTool } from '@/ai/flows/voice-interaction';
 import { z } from 'genkit';
 
 // Input Schema for crop growth monitoring
@@ -35,6 +36,9 @@ const CropGrowthMonitoringInputSchema = z.object({
     .string()
     .optional()
     .describe('The type of the primary crop being monitored.'),
+  languageCode: z
+    .enum(['en', 'hi', 'ta', 'te', 'kn'])
+    .describe('The language for the audio response.'),
 });
 export type CropGrowthMonitoringInput = z.infer<
   typeof CropGrowthMonitoringInputSchema
@@ -74,7 +78,7 @@ const diagnoseCropWithHuggingFace = ai.defineTool(
     name: 'diagnoseCropWithHuggingFace',
     description:
       'Analyzes a crop photo and optional voice query along with environmental context to detect diseases, stress, and provide remedies and preventive measures using a Hugging Face multimodal model.',
-    inputSchema: CropGrowthMonitoringInputSchema,
+    inputSchema: CropGrowthMonitoringInputSchema.omit({ languageCode: true }),
     outputSchema: CropGrowthMonitoringOutputSchema.omit({ spokenAlertAudio: true }),
   },
   async (input) => {
@@ -119,38 +123,6 @@ const diagnoseCropWithHuggingFace = ai.defineTool(
   }
 );
 
-// Tool for text-to-speech conversion using Hugging Face (via Cloud Function proxy)
-const textToSpeechHuggingFace = ai.defineTool(
-  {
-    name: 'textToSpeechHuggingFace',
-    description:
-      'Converts a given text into natural spoken audio using a Hugging Face text-to-speech model.',
-    inputSchema: z
-      .string()
-      .describe('The text to be converted into speech.'),
-    outputSchema: z
-      .string()
-      .describe('Base64 encoded audio data URI (e.g., data:audio/wav;base64,...)'),
-  },
-  async (textToSpeak) => {
-    // Similar to the diagnosis tool, this would call a Firebase Cloud Function
-    // which then calls the Hugging Face TTS Inference API.
-
-    console.log('Calling Hugging Face proxy for TTS with text:', textToSpeak.substring(0, 50) + '...');
-
-    // Simulate a delay for the TTS processing
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    // Dummy audio data URI. In a real scenario, this would be the actual
-    // base64 encoded audio from the TTS model.
-    const dummyAudioDataUri =
-      'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARJxAAABAAABAAARTgQAAAEAUmFjdGEEAAAAIHRlc3QgYXVkaW8gb2YgdGhlIGRpYWdub3Npcy4'; // A very short, dummy WAV
-
-    return dummyAudioDataUri;
-  }
-);
-
-
 export async function cropGrowthMonitoring(
   input: CropGrowthMonitoringInput
 ):
@@ -180,7 +152,10 @@ const cropGrowthMonitoringFlow = ai.defineFlow(
     )}. Current Weather: ${diagnosisResult.weatherSummary}.`;
 
     // 3. Call the Hugging Face-backed text-to-speech tool
-    const spokenAlertAudio = await textToSpeechHuggingFace(speechText);
+    const spokenAlertAudio = await huggingFaceTextToSpeechTool({
+      text: speechText,
+      languageCode: input.languageCode,
+    });
 
     // 4. Combine all results into the final output
     return {

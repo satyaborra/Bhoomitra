@@ -109,7 +109,7 @@ export default function CropDoctorPage() {
                     data-ai-hint={placeholder.imageHint}
                   />
                 )}
-                <div className="absolute flex flex-col items-center text-center text-muted-foreground z-10 p-4 rounded-lg bg-background/80">
+                <div className="absolute flex flex-col items-center text-center text-muted-foreground z-10 p-4 rounded-lg bg-background/80 pointer-events-none">
                   <Upload className="h-8 w-8 mb-2" />
                   <p className="text-sm">{ file ? file.name : 'Click to upload or drag and drop'}</p>
                 </div>
@@ -118,7 +118,7 @@ export default function CropDoctorPage() {
                   type="file"
                   accept="image/*"
                   onChange={handleFileChange}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
                   required
                 />
               </div>
@@ -192,7 +192,7 @@ export default function CropDoctorPage() {
               {result.remediesAudioDataUri && (
                 <div className="space-y-2">
                   <Label>Listen to Remedies</Label>
-                  <AudioPlayer src={result.remediesAudioDataUri} />
+                  <AudioPlayer src={result.remediesAudioDataUri} autoPlay />
                 </div>
               )}
             </div>

@@ -22,6 +22,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { AudioPlayer } from '@/components/audio-player';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/components/language-provider';
 
 export default function CropMonitoringPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -31,6 +32,7 @@ export default function CropMonitoringPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<CropGrowthMonitoringOutput | null>(null);
   const { toast } = useToast();
+  const { language } = useLanguage();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -62,6 +64,7 @@ export default function CropMonitoringPage() {
       voiceQuery,
       weatherData,
       primaryCrop: 'Wheat',
+      languageCode: language,
     });
 
     if (response.error) {
@@ -115,7 +118,7 @@ export default function CropMonitoringPage() {
                     data-ai-hint={placeholder.imageHint}
                   />
                 )}
-                <div className="absolute flex flex-col items-center text-center text-muted-foreground z-10 p-4 rounded-lg bg-background/80">
+                <div className="absolute flex flex-col items-center text-center text-muted-foreground z-10 p-4 rounded-lg bg-background/80 pointer-events-none">
                   <Upload className="h-8 w-8 mb-2" />
                   <p className="text-sm">{ file ? file.name : 'Click to upload or drag and drop'}</p>
                 </div>
@@ -124,7 +127,7 @@ export default function CropMonitoringPage() {
                   type="file"
                   accept="image/*"
                   onChange={handleFileChange}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
                   required
                 />
               </div>
@@ -207,7 +210,7 @@ export default function CropMonitoringPage() {
               </div>
               <div className="space-y-2">
                 <h4 className="font-semibold">Spoken Alert</h4>
-                <AudioPlayer src={result.spokenAlertAudio} />
+                <AudioPlayer src={result.spokenAlertAudio} autoPlay />
               </div>
             </div>
           )}

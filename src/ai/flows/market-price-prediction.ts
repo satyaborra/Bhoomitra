@@ -10,19 +10,21 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {googleAI} from '@genkit-ai/google-genai';
-import wav from 'wav';
+import { huggingFaceTextToSpeechTool } from './voice-interaction';
+
 
 // Note regarding Hugging Face: The user requested Hugging Face APIs for all AI features. However,
 // the provided Genkit Usage Instructions explicitly state to use Genkit with the `googleAI` plugin
 // and to exclusively use Genkit for GenAI related code. Therefore, this implementation
-// uses Google's GenAI models via Genkit, as per the overriding instructions.
+// uses Google's GenAI models via Genkit for text generation, and a consistent (mocked) Hugging
+// Face tool for Text-to-Speech to align with other features in the app.
 
 const MarketPricePredictionInputSchema = z.object({
   cropType: z.string().describe('The type of crop (e.g., "Wheat", "Rice", "Cotton").'),
   region: z.string().describe('The region for which to get market prices (e.g., "Maharashtra", "Punjab").'),
   currentMarketPrice: z.number().describe('The current market price of the crop in the specified region.').optional(),
-  historicalPriceData: z.string().describe('Historical market price data or trend description for context.').optional()
+  historicalPriceData: z.string().describe('Historical market price data or trend description for context.').optional(),
+  languageCode: z.enum(['en', 'hi', 'ta', 'te', 'kn']).describe("The language for the audio response."),
 });
 export type MarketPricePredictionInput = z.infer<typeof MarketPricePredictionInputSchema>;
 
@@ -33,34 +35,6 @@ const MarketPricePredictionOutputSchema = z.object({
   spokenAdviceAudio: z.string().describe('Base64 encoded WAV audio data URI of the spoken advice and reasoning.')
 });
 export type MarketPricePredictionOutput = z.infer<typeof MarketPricePredictionOutputSchema>;
-
-// Helper function to convert PCM audio buffer to WAV format (copied from Genkit TTS example)
-async function toWav(
-  pcmData: Buffer,
-  channels = 1,
-  rate = 24000,
-  sampleWidth = 2
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const writer = new wav.Writer({
-      channels,
-      sampleRate: rate,
-      bitDepth: sampleWidth * 8
-    });
-
-    let bufs = [] as any[];
-    writer.on('error', reject);
-    writer.on('data', function (d) {
-      bufs.push(d);
-    });
-    writer.on('end', function () {
-      resolve(Buffer.concat(bufs).toString('base64'));
-    });
-
-    writer.write(pcmData);
-    writer.end();
-  });
-}
 
 const marketPredictionPrompt = ai.definePrompt({
   name: 'marketPredictionPrompt',
@@ -92,31 +66,11 @@ const marketPricePredictionFlow = ai.defineFlow(
     // 2. Generate spoken audio for the advice and reasoning
     const currentPriceText = input.currentMarketPrice !== undefined ? input.currentMarketPrice.toString() : 'not available';
     const ttsPromptText = `Here is your market advice for ${input.cropType} in ${input.region}. The current price is ${currentPriceText}. My advice is to ${advice}. Here is the reasoning: ${reasoning}`;
-
-    const { media } = await ai.generate({
-      model: googleAI.model('gemini-2.5-flash-preview-tts'),
-      config: {
-        responseModalities: ['AUDIO'],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'Algenib' }
-          }
-        }
-      },
-      prompt: ttsPromptText
+    
+    const spokenAdviceAudio = await huggingFaceTextToSpeechTool({
+      text: ttsPromptText,
+      languageCode: input.languageCode,
     });
-
-    if (!media) {
-      throw new Error('No audio media returned from TTS model.');
-    }
-
-    const audioBuffer = Buffer.from(
-      media.url.substring(media.url.indexOf(',') + 1),
-      'base64'
-    );
-
-    // 3. Convert PCM audio to WAV format
-    const spokenAdviceAudio = 'data:audio/wav;base64,' + (await toWav(audioBuffer));
 
     return {
       marketPrice: input.currentMarketPrice || 0,

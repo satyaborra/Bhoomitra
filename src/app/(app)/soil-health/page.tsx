@@ -22,6 +22,7 @@ import type { SoilHealthAnalysisOutput } from '@/ai/flows/soil-health-analysis-f
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { AudioPlayer } from '@/components/audio-player';
+import { useLanguage } from '@/components/language-provider';
 
 export default function SoilHealthPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -32,6 +33,7 @@ export default function SoilHealthPage() {
     null
   );
   const { toast } = useToast();
+  const { language } = useLanguage();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -61,6 +63,7 @@ export default function SoilHealthPage() {
     const response = await getSoilHealthAnalysis({
       soilPhotoDataUri: previewUrl ?? undefined,
       description: description,
+      languageCode: language,
     });
 
     if (response.error) {
@@ -107,7 +110,7 @@ export default function SoilHealthPage() {
                     data-ai-hint={placeholder.imageHint}
                   />
                 )}
-                <div className="absolute flex flex-col items-center text-center text-muted-foreground z-10 p-4 rounded-lg bg-background/80">
+                <div className="absolute flex flex-col items-center text-center text-muted-foreground z-10 p-4 rounded-lg bg-background/80 pointer-events-none">
                   <Upload className="h-8 w-8 mb-2" />
                   <p className="text-sm">{ file ? file.name : 'Click to upload or drag and drop'}</p>
                 </div>
@@ -116,7 +119,7 @@ export default function SoilHealthPage() {
                   type="file"
                   accept="image/*"
                   onChange={handleFileChange}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
                 />
               </div>
             </div>
@@ -190,7 +193,7 @@ export default function SoilHealthPage() {
               {result.spokenSolutionsAudio && (
                  <div className="space-y-2">
                   <h4 className="font-semibold">Listen to Solutions</h4>
-                  <AudioPlayer src={result.spokenSolutionsAudio} />
+                  <AudioPlayer src={result.spokenSolutionsAudio} autoPlay />
                 </div>
               )}
             </div>
